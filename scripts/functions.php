@@ -125,12 +125,18 @@ function get_all(){
     "|",
   ];
   $regexp_smiley='%<input type="hidden" name="smiley[0-9]+" value="\[:(.+?)\]" />%';
+  $copyright_line="<center><font color=\"#000000\" size=\"1\" face=\"Arial, Helvetica, sans-serif\"><br />Copyright © 1997-2025 Groupe <a href=\"https://www.ldlc.com\" title=\"Achat de materiel Informatique\">LDLC</a> (<a href=\"https://www.hardware.fr/html/donnees_personnelles/\">Signaler un contenu illicite / Données personnelles</a>)</font></center>";
   $exists=[];
   $smileys=[[], []];
+  $cpt=0;
+  $cpt_page=0;
+  $cpt_retry=0;
+  $retry_time=0;
   foreach($lettres as $lettre){
 
     //trigger_error("get_all() $lettre", E_USER_NOTICE);
 
+    $cpt_page=0;
     $lettre_url=str_replace("ALPHA", $lettre, $wiki_url);
     $page_number=1;
     while($page_number === 1 || count($matches[1]) > 0){
@@ -141,7 +147,30 @@ function get_all(){
 
       //trigger_error("get_all() $page_url", E_USER_NOTICE);
 
-      $page=file_get_contents($page_url);
+      $http_ok=false;
+      while(!$http_ok){
+        ++$cpt;
+        ++$cpt_page;
+        usleep(50000); // 50ms
+        $page=file_get_contents($page_url);
+        $header=$http_response_header;
+        $copy=strpos($page ?: "" , $copyright_line);
+        if($page && $copy !== false && isset($header) && isset($header[0]) &&
+           $header[0] === "HTTP/1.1 200 OK"){
+          $http_ok=true;
+        }else{
+          ++$cpt_retry;
+          $random=random_int(1, 10);
+          trigger_error("get_all() page or http status or copyright line error\n".
+                        "page : ".($page === false ? "false" : strlen($page))."\n".
+                        "header : ".var_export($header, true)."\n".
+                        "copy : ".var_export($copy, true)."\n".
+                        "sleep $random second(s)\n".
+                        "url : $page_url", E_USER_WARNING);
+          $retry_time+=$random;
+          sleep($random); // 1-10sec
+        }
+      }
       preg_match_all($regexp_smiley, $page, $matches);
       foreach($matches[1] as $smiley){
 
@@ -157,7 +186,14 @@ function get_all(){
         }
       }
     }
+
+    trigger_error("get_all() $lettre | cpt_page : $cpt_page", E_USER_NOTICE);
+
   }
+
+  trigger_error("get_all() cpt : $cpt | cpt_retry : $cpt_retry | ".
+                "retry_time : $retry_time", E_USER_NOTICE);
+
   $list="";
   setlocale(LC_ALL, "fr_FR");
   array_multisort($smileys[0], SORT_ASC, SORT_LOCALE_STRING | SORT_FLAG_CASE,
