@@ -20,6 +20,12 @@ $message="Changement dans les smileys persos entre ";
 
 // les dates
 
+// commit spécifique : pour avoir la liste des commits :
+//------------------------------------------------------
+//git log -10 ../generateurs/_api/smileys.txt
+
+// commit spécifique : changer log -2 à log -3 ou plus
+//----------------------------------------------------
 $command="git log -2 --format=%aI -- ../generateurs/_api/smileys.txt";
 
 $dates=exec_command($command);
@@ -30,6 +36,8 @@ $last_date=french_date_from_iso($dates[0]);
 
 if(!$short) trigger_error("last_date\n$last_date", E_USER_NOTICE);
 
+// commit spécifique : changer $dates[1] à $dates[2] ou plus
+//----------------------------------------------------------
 $past_date=french_date_from_iso($dates[1]);
 
 if(!$short) trigger_error("past_date\n$past_date", E_USER_NOTICE);
@@ -43,6 +51,10 @@ if(!$short) trigger_error("message\n$message", E_USER_NOTICE);
 
 $command="git log --format=\"\" -p -1 -U0 --no-color -- ../generateurs/_api/smileys.txt".
         " | grep -v \"^@@\" | tail -n +5";
+
+// commit spécifique : utiliser git diff <commit> :
+//-------------------------------------------------
+//$command="git diff -U0 --no-color <commit> -- ../generateurs/_api/smileys.txt | grep -v \"^@@\" | tail -n +5";
 
 $smileys=exec_command($command);
 
