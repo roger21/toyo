@@ -260,6 +260,7 @@ https://generateurs.super-h.fr/
 
 
 [b]Changelog :[/b]
+[*]28/11/2026 : suppression de generateurs/_utils/get_all.php (code reporté dans scripts) et amélioration de get_all() (tests d'erreurs, tempos et retries)
 [*]23/10/2026 : ajout d'un expéditeur explicite pour les mails de notification des aq
 [*]22/10/2026 : amélioration de la gestion de l'upload de l'image pour avatar et smiley
 [*]21/10/2026 : passage à php 8.4 pour tous
