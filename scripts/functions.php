@@ -151,7 +151,7 @@ function get_all(){
       while(!$http_ok){
         ++$cpt;
         ++$cpt_page;
-        usleep(50000); // 50ms
+        usleep(100000); // 100ms
         $page=file_get_contents($page_url);
         $header=$http_response_header;
         $copy=strpos($page ?: "" , $copyright_line);
