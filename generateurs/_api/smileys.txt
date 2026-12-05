@@ -2370,6 +2370,7 @@ assteq:2
 assteq:3
 assteq:4
 assteq:5
+assteq:6
 asterios polyp
 asterios polyp:1
 asterix
@@ -13588,6 +13589,7 @@ huche a pain:6
 huche a pain:7
 huche a pain:8
 huche a pain:9
+huche a pain:10
 huduzz
 huduzz:1
 huduzz:5
@@ -19555,6 +19557,7 @@ marda gadol
 mare nostrum
 mare nostrum:1
 mare nostrum:2
+mare nostrum:3
 marechal logis gibon
 marechal logis gibon:1
 marechal logis gibon:2
@@ -26035,6 +26038,7 @@ raph93
 rapha3l
 rapha3l:1
 raphael homme colle
+raphael homme colle:3
 raphael homme colle:4
 raphael homme colle:5
 raphael homme colle:6
