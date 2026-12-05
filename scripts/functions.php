@@ -189,7 +189,7 @@ function get_all(){
                         "page : ".($page === false ? "false" : strlen($page))."\n".
                         "header : ".var_export($header, true)."\n".
                         "copy : ".var_export($copy, true)."\n".
-                        "sleep $random second(s)\n".
+                        "sleep : $random second(s)\n".
                         "url : $page_url", E_USER_WARNING);
           $retry_time+=$random;
           sleep($random); // 1-10sec
