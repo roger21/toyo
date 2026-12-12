@@ -1,4 +1,4 @@
-#### les scripts pour robot21
+#### les scripts pour robot21 (branche main)
 
 met à jour [la liste des smileys](https://github.com/roger21/toyo/blob/main/generateurs/_api/smileys.txt) pour [l'api de recherche](https://github.com/roger21/toyo/blob/main/generateurs/_api/get_by_name.php) et [les générateurs](https://generateurs.super-h.fr/) et post les changements sur le forum [ici](https://forum.hardware.fr/forum2.php?post=54724&cat=13&word=&spseudo=robot21&filter=1) ou [là](https://forum.hardware.fr/forum2.php?post=148758&cat=10&word=&spseudo=robot21&filter=1)
 
