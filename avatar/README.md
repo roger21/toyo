@@ -1,4 +1,4 @@
-#### l'avatar helper https://avatar.super-h.fr/
+#### l'avatar helper https://avatar.super-h.fr/ (branche main)
 
 les erreurs sont loggées dans le fichier `errors/errors.log`
 
