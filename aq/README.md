@@ -1,4 +1,4 @@
-#### les alertes qualitaÿ https://aq.super-h.fr/rss.php
+#### les alertes qualitaÿ https://aq.super-h.fr/rss.php (branche main)
 
 les erreurs sont loggées dans le fichier `errors/errors.log`
 

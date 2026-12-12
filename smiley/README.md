@@ -1,4 +1,4 @@
-#### le smiley helper https://smiley.super-h.fr/
+#### le smiley helper https://smiley.super-h.fr/ (branche main)
 
 les erreurs sont loggées dans le fichier `errors/errors.log`
 
