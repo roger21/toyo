@@ -29,14 +29,18 @@
 
 
   $cat="13";
-  $topic="54724";
+  $topic="54724"; // déplacé :o
 
   $cat="10";
   $topic="148758";
 
   $cat_test="10";
   $topic_test="44688";
-  $post_test="2465634";
+  $post_test="2465634"; // supprimé -_-'
+
+  $cat_test="10";
+  $topic_test="148758";
+  $post_test="2548259";
 
 
 }
