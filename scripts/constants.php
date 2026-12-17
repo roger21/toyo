@@ -28,16 +28,20 @@
   $detail_url="https://forum.hardware.fr/wikismilies.php?config=hfr.inc&detail=";
 
 
+  // déplacé
   $cat="13";
-  $topic="54724"; // déplacé :o
+  $topic="54724";
 
+  // https://forum.hardware.fr/forum2.php?cat=10&post=148758
   $cat="10";
   $topic="148758";
 
+  // supprimé
   $cat_test="10";
   $topic_test="44688";
-  $post_test="2465634"; // supprimé -_-'
+  $post_test="2465634";
 
+  // https://forum.hardware.fr/forum2.php?cat=10&post=148758&numreponse=2548259
   $cat_test="10";
   $topic_test="148758";
   $post_test="2548259";
