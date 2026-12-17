@@ -37,7 +37,9 @@ function post_message($message, $cookies, $cat, $topic, $post=null){
     $get_url.="&numreponse=".$post;
   }
   $context=stream_context_create(["http" => ["method" => "GET",
-                                             "header" => "Cookie: ".$cookies."\r\n"]]);
+                                             "header" => "Cookie: ".$cookies."\r\n".
+                                             "X-HFR-Backend: new\r\n".
+                                             "X-HFR-Auth-Strict: 1\r\n",]]);
   $page=file_get_contents($get_url, false, $context);
   $dom=new DOMDocument();
   @$dom->loadHTML($page);
@@ -75,7 +77,9 @@ function post_message($message, $cookies, $cat, $topic, $post=null){
   $context=stream_context_create(["http" => ["method" => "POST",
                                              "header" => "Content-type: ".
                                              "application/x-www-form-urlencoded\r\n".
-                                             "Cookie: ".$cookies."\r\n",
+                                             "Cookie: ".$cookies."\r\n".
+                                             "X-HFR-Backend: new\r\n".
+                                             "X-HFR-Auth-Strict: 1\r\n",
                                              "content" => http_build_query($data)]]);
   $result=file_get_contents($post_url, false, $context);
   $dom=new DOMDocument();
@@ -124,13 +128,13 @@ function get_all(){
     "z",
     "|",
   ];
-  $copyright_line="<center><font color=\"#000000\" size=\"1\" face=\"Arial, Helvetica, sans-serif\"><br />Copyright © 1997-2025 Groupe <a href=\"https://www.ldlc.com\" title=\"Achat de materiel Informatique\">LDLC</a> (<a href=\"https://www.hardware.fr/html/donnees_personnelles/\">Signaler un contenu illicite / Données personnelles</a>)</font></center>";
+  $end_line="<center><font color=\"#000000\" size=\"1\" face=\"Arial, Helvetica, sans-serif\"><br />Copyright © 1997-2025 Groupe <a href=\"https://www.ldlc.com\" title=\"Achat de materiel Informatique\">LDLC</a> (<a href=\"https://www.hardware.fr/html/donnees_personnelles/\">Signaler un contenu illicite / Données personnelles</a>)</font></center>";
   $regexp_smiley='%<input type="hidden" name="smiley[0-9]+" value="\[:(.+?)\]" />%';
   $exists=[];
   $smileys=[[], []];
   $cpt=0;
   $cpt_page=0;
-  $cpt_copy=0;
+  $cpt_line=0;
   $cpt_retry=0;
   $cpt_cons_retry=0;
   $retry_time=0;
@@ -156,21 +160,21 @@ function get_all(){
         usleep(100000); // 100ms
         $page=file_get_contents($page_url);
         $header=$http_response_header;
-        $copy=strpos($page ?: "" , $copyright_line);
+        $line=strpos($page ?: "" , $end_line);
         if($page && isset($header) && isset($header[0]) &&
-           $header[0] === "HTTP/1.1 200 OK" && $copy !== false){
+           $header[0] === "HTTP/1.1 200 OK" && $line !== false){
           $http_ok=true;
           $cpt_cons_retry=0;
         }else{
           if($page && isset($header) && isset($header[0]) &&
              $header[0] === "HTTP/1.1 200 OK"){
-            ++$cpt_copy;
+            ++$cpt_line;
           }
           ++$cpt_retry;
           ++$cpt_cons_retry;
-          if($cpt_copy === $cpt_retry && $cpt_copy > 4){
-            trigger_error("get_all() copyright line error\n".
-                          "cpt : $cpt | cpt_copy : $cpt_copy | cpt_retry : $cpt_retry | ".
+          if($cpt_line === $cpt_retry && $cpt_line > 4){
+            trigger_error("get_all() end line error\n".
+                          "cpt : $cpt | cpt_line : $cpt_line | cpt_retry : $cpt_retry | ".
                           "cpt_cons_retry : $cpt_cons_retry\n".
                           "url : $page_url\n".
                           c\red("FATAL ERROR"), E_USER_WARNING);
@@ -178,17 +182,17 @@ function get_all(){
           }
           if($cpt_cons_retry > 99){
             trigger_error("get_all() too many consecutive retries\n".
-                          "cpt : $cpt | cpt_copy : $cpt_copy | cpt_retry : $cpt_retry | ".
+                          "cpt : $cpt | cpt_line : $cpt_line | cpt_retry : $cpt_retry | ".
                           "cpt_cons_retry : $cpt_cons_retry\n".
                           "url : $page_url\n".
                           c\red("FATAL ERROR"), E_USER_WARNING);
             break 3;
           }
           $random=random_int(1, 10);
-          trigger_error("get_all() page or http status or copyright line error\n".
+          trigger_error("get_all() page or http status or end line error\n".
                         "page : ".($page === false ? "false" : strlen($page))."\n".
                         "header : ".var_export($header, true)."\n".
-                        "copy : ".var_export($copy, true)."\n".
+                        "line : ".var_export($line, true)."\n".
                         "sleep : $random second(s)\n".
                         "url : $page_url", E_USER_WARNING);
           $retry_time+=$random;
@@ -215,7 +219,7 @@ function get_all(){
 
   }
 
-  trigger_error("get_all() cpt : $cpt | cpt_copy : $cpt_copy | cpt_retry : $cpt_retry | ".
+  trigger_error("get_all() cpt : $cpt | cpt_line : $cpt_line | cpt_retry : $cpt_retry | ".
                 "retry_time : $retry_time", E_USER_NOTICE);
 
   $list="";
