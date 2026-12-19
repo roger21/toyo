@@ -50,29 +50,29 @@ $context=stream_context_create(["http" => [
 
 // sisyphus the hamster
 
-$context=stream_context_create(["http" => [
-  "method" => "GET",
-  "header" => "Cookie: ".$cookies_test."\r\n",
-  "ignore_errors" => "1",],]);
+// $context=stream_context_create(["http" => [
+//   "method" => "GET",
+//   "header" => "Cookie: ".$cookies_test."\r\n",
+//   "ignore_errors" => "1",],]);
 
-$context=stream_context_create(["http" => [
-  "method" => "GET",
-  "header" => "Cookie: ".$cookies_test."\r\n".
-              "X-HFR-Backend: new\r\n",
-  "ignore_errors" => "1",],]);
+// $context=stream_context_create(["http" => [
+//   "method" => "GET",
+//   "header" => "Cookie: ".$cookies_test."\r\n".
+//               "X-HFR-Backend: new\r\n",
+//   "ignore_errors" => "1",],]);
 
-$context=stream_context_create(["http" => [
-  "method" => "GET",
-  "header" => "Cookie: ".$cookies_test_token."\r\n".
-              "X-HFR-Backend: new\r\n",
-  "ignore_errors" => "1",],]);
+// $context=stream_context_create(["http" => [
+//   "method" => "GET",
+//   "header" => "Cookie: ".$cookies_test_token."\r\n".
+//               "X-HFR-Backend: new\r\n",
+//   "ignore_errors" => "1",],]);
 
-$context=stream_context_create(["http" => [
-  "method" => "GET",
-  "header" => "Cookie: ".$cookies_test_token."\r\n".
-              "X-HFR-Backend: new\r\n".
-              "X-HFR-Auth-Strict: 1\r\n",
-  "ignore_errors" => "1",],]);
+// $context=stream_context_create(["http" => [
+//   "method" => "GET",
+//   "header" => "Cookie: ".$cookies_test_token."\r\n".
+//               "X-HFR-Backend: new\r\n".
+//               "X-HFR-Auth-Strict: 1\r\n",
+//   "ignore_errors" => "1",],]);
 
 
 $page=file_get_contents($page_url, false, $context);

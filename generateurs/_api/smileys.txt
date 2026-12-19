@@ -18184,6 +18184,7 @@ letaulier:3
 letaulier:4
 letaulier:5
 letaulier:6
+letaulier:7
 letaulier demoniaque
 letaulier demoniaque:1
 letaulier demoniaque:2
@@ -25087,6 +25088,7 @@ polichu:3
 polichu:4
 polichu:5
 polichu:6
+polichu:7
 polio
 polionamen
 polionamen:1
@@ -28885,6 +28887,17 @@ so-saugrenu34:7
 so-saugrenu34:8
 so-saugrenu34:9
 so-saugrenu34:10
+so-saugrenu35
+so-saugrenu35:1
+so-saugrenu35:2
+so-saugrenu35:3
+so-saugrenu35:4
+so-saugrenu35:5
+so-saugrenu35:6
+so-saugrenu35:7
+so-saugrenu35:8
+so-saugrenu35:9
+so-saugrenu35:10
 so-saugrenu4
 so-saugrenu4:1
 so-saugrenu4:2
