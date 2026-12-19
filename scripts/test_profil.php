@@ -78,9 +78,9 @@ $context=stream_context_create(["http" => [
 $page=file_get_contents($page_url, false, $context);
 $header=$http_response_header;
 var_dump($header);
-$line=strpos($page ?: "" , $end_line);
+$end=strpos($page ?: "" , $end_line) !== false;
 if(!$page || !isset($header) || !isset($header[0]) ||
-   $header[0] !== "HTTP/1.1 200 OK" || $line === false){
+   $header[0] !== "HTTP/1.1 200 OK" || !$end){
 
   //var_dump($page);
   //file_put_contents("caca.html", $page);
@@ -88,7 +88,7 @@ if(!$page || !isset($header) || !isset($header[0]) ||
   trigger_error("test_profil : page or http status or end line error\n".
                 "page : ".($page === false ? "false" : strlen($page))."\n".
                 "header : ".var_export($header, true)."\n".
-                "line : ".var_export($line, true)."\n".
+                "end line : ".var_export($end, true)."\n".
                 "url : $page_url", E_USER_ERROR);
 }
 

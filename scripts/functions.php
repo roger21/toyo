@@ -5,7 +5,7 @@ function exec_command($command){
   $value=exec($command, $output, $result);
   if($value === false || $result !== 0){
 
-    trigger_error("exec_command() : exec value is false or result non 0\n".
+    trigger_error("exec_command() : exec value is false or result is non 0\n".
                   "command : $command\n".
                   "value : $value\n".
                   "result : $result\n".
@@ -66,7 +66,7 @@ function get_cookies($user, $passs){
                  "page : ".($page === false ? "false" : strlen($page))."\n".
                  "header : ".var_export($header, true)."\n".
                  "end line : ".var_export($end, true)."\n".
-                 "bad line : ".var_export($bad !== false, true)."\n".
+                 "bad line : ".var_export($bad, true)."\n".
                  "url : $page_url", E_USER_WARNING);
 
     return false;
@@ -75,17 +75,19 @@ function get_cookies($user, $passs){
   $passs="";
   $id="";
   foreach($header as $h){
-    $result_user=preg_match($regexp_user, $h, $matches_user);
-    if($result_user === 1 && $matches_user[1] !== "deleted"){
-      $user=$matches_user[1];
-    }
-    $result_passs=preg_match($regexp_passs, $h, $matches_passs);
-    if($result_passs === 1 && $matches_passs[1] !== "deleted"){
-      $passs=$matches_passs[1];
-    }
-    $result_id=preg_match($regexp_id, $h, $matches_id);
-    if($result_id === 1 && $matches_id[1] !== "deleted"){
-      $id=$matches_id[1];
+    if(str_starts_with($h, "Set-Cookie: md_")){
+      $result_user=preg_match($regexp_user, $h, $matches_user);
+      if($result_user === 1 && $matches_user[1] !== "deleted"){
+        $user=$matches_user[1];
+      }
+      $result_passs=preg_match($regexp_passs, $h, $matches_passs);
+      if($result_passs === 1 && $matches_passs[1] !== "deleted"){
+        $passs=$matches_passs[1];
+      }
+      $result_id=preg_match($regexp_id, $h, $matches_id);
+      if($result_id === 1 && $matches_id[1] !== "deleted"){
+        $id=$matches_id[1];
+      }
     }
   }
   if(!$user || !$passs || !$id){
@@ -107,24 +109,49 @@ function get_cookies($user, $passs){
 
 
 function post_message($message, $cookies, $cat, $topic, $post=null){
-  if(!$cookies){
+  global $copyright_line;
+  if(!$message || !$cookies || !$cat || !$topic){
 
-    trigger_error("post_message() : no cookies error\n".
-                  "cookies : ".var_export($cookies, true), E_USER_WARNING);
+    trigger_error("post_message() : parameters error\n".
+                  "message : ".var_export($message, true)."\n".
+                  "cookies : ".var_export($cookies, true)."\n".
+                  "cat : ".var_export($cat, true)."\n".
+                  "topic : ".var_export($topic, true), E_USER_WARNING);
 
-    return "";
+    return "error";
   }
-  $get_url="https://forum.hardware.fr/message.php?config=hfr.inc&cat=CAT&post=TOPIC";
-  $get_url=str_replace("TOPIC", $topic, str_replace("CAT", $cat, $get_url));
+  $page_url="https://forum.hardware.fr/message.php?config=hfr.inc&cat=CAT&post=TOPIC";
+  $page_url=str_replace("TOPIC", $topic, str_replace("CAT", $cat, $page_url));
   if($post !== null){
-    $get_url.="&numreponse=".$post;
+    $page_url.="&numreponse=".$post;
   }
+  $end_line=$copyright_line;
   $context=stream_context_create(["http" =>
                                   ["method" => "GET",
                                    "header" => "Cookie: ".$cookies."\r\n".
                                                "X-HFR-Backend: new\r\n".
-                                               "X-HFR-Auth-Strict: 1\r\n",]]);
-  $page=file_get_contents($get_url, false, $context);
+                                               "X-HFR-Auth-Strict: 1\r\n",
+                                   "ignore_errors" => "1",],]);
+  $page=file_get_contents($page_url, false, $context);
+  $header=$http_response_header;
+
+  //var_dump($header);
+
+  $end=strpos($page ?: "" , $end_line) !== false;
+  if(!$page || !isset($header) || !isset($header[0]) ||
+     $header[0] !== "HTTP/1.1 200 OK" || !$end){
+
+    //var_dump($page);
+    //file_put_contents("caca.html", $page);
+
+    trigger_error("post_message() : get : page or http status or end line error\n".
+                 "page : ".($page === false ? "false" : strlen($page))."\n".
+                 "header : ".var_export($header, true)."\n".
+                 "end line : ".var_export($end, true)."\n".
+                 "url : $page_url", E_USER_WARNING);
+
+    return "error";
+  }
   $dom=new DOMDocument();
   @$dom->loadHTML($page);
   $xpath=new DOMXPath($dom);
@@ -154,10 +181,11 @@ function post_message($message, $cookies, $cat, $topic, $post=null){
   $data["content_form"]=$message;
   $data["MsgIcon"]="1";
   $data["signature"]="1";
-  $post_url="https://forum.hardware.fr/bddpost.php?config=hfr.inc";
+  $page_url="https://forum.hardware.fr/bddpost.php?config=hfr.inc";
   if($post !== null){
-    $post_url="https://forum.hardware.fr/bdd.php?config=hfr.inc";
+    $page_url="https://forum.hardware.fr/bdd.php?config=hfr.inc";
   }
+  $end_line="Votre message a été édité avec succès !";
   $context=stream_context_create(["http" =>
                                   ["method" => "POST",
                                    "header" => "Content-type: ".
@@ -165,10 +193,30 @@ function post_message($message, $cookies, $cat, $topic, $post=null){
                                                "Cookie: ".$cookies."\r\n".
                                                "X-HFR-Backend: new\r\n".
                                                "X-HFR-Auth-Strict: 1\r\n",
-                                   "content" => http_build_query($data)]]);
-  $result=file_get_contents($post_url, false, $context);
+                                   "content" => http_build_query($data),
+                                   "ignore_errors" => "1",],]);
+  $page=file_get_contents($page_url, false, $context);
+  $header=$http_response_header;
+
+  //var_dump($header);
+
+  $end=strpos($page ?: "" , $end_line) !== false;
+  if(!$page || !isset($header) || !isset($header[0]) ||
+     $header[0] !== "HTTP/1.1 200 OK" || !$end){
+
+    //var_dump($page);
+    //file_put_contents("caca.html", $page);
+
+    trigger_error("post_message() : post : page or http status or end line error\n".
+                 "page : ".($page === false ? "false" : strlen($page))."\n".
+                 "header : ".var_export($header, true)."\n".
+                 "end line : ".var_export($end, true)."\n".
+                 "url : $page_url", E_USER_WARNING);
+
+    return "error";
+  }
   $dom=new DOMDocument();
-  @$dom->loadHTML($result);
+  @$dom->loadHTML($page);
   $xpath=new DOMXPath($dom);
   $div=$xpath->query("//div[@class=\"hop\"]/text()");
   $result=trim($div->item(0)->nodeValue);
@@ -180,6 +228,7 @@ function post_message($message, $cookies, $cat, $topic, $post=null){
 
 
 function get_all(){
+  global $copyright_line;
 
   trigger_error("get_all() : STARTED", E_USER_NOTICE);
 
@@ -213,7 +262,7 @@ function get_all(){
     "z",
     "|",
   ];
-  $end_line="<center><font color=\"#000000\" size=\"1\" face=\"Arial, Helvetica, sans-serif\"><br />Copyright © 1997-2025 Groupe <a href=\"https://www.ldlc.com\" title=\"Achat de materiel Informatique\">LDLC</a> (<a href=\"https://www.hardware.fr/html/donnees_personnelles/\">Signaler un contenu illicite / Données personnelles</a>)</font></center>";
+  $end_line=$copyright_line;
   $regexp_smiley='%<input type="hidden" name="smiley[0-9]+" value="\[:(.+?)\]" />%';
   $exists=[];
   $smileys=[[], []];
@@ -245,9 +294,9 @@ function get_all(){
         usleep(100000); // 100ms
         $page=file_get_contents($page_url);
         $header=$http_response_header;
-        $line=strpos($page ?: "" , $end_line);
+        $end=strpos($page ?: "" , $end_line) !== false;
         if($page && isset($header) && isset($header[0]) &&
-           $header[0] === "HTTP/1.1 200 OK" && $line !== false){
+           $header[0] === "HTTP/1.1 200 OK" && $end){
           $http_ok=true;
           $cpt_cons_retry=0;
         }else{
@@ -282,7 +331,7 @@ function get_all(){
           trigger_error("get_all() : page or http status or end line error\n".
                         "page : ".($page === false ? "false" : strlen($page))."\n".
                         "header : ".var_export($header, true)."\n".
-                        "line : ".var_export($line, true)."\n".
+                        "end line : ".var_export($end, true)."\n".
                         "sleep : $random second(s)\n".
                         "url : $page_url", E_USER_WARNING);
 

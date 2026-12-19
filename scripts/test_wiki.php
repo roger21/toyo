@@ -9,7 +9,7 @@ require_once("include.php");
 
 $page_url="https://forum.hardware.fr/wikismilies.php?config=hfr.inc&alpha=a&page=1";
 
-$end_line="<center><font color=\"#000000\" size=\"1\" face=\"Arial, Helvetica, sans-serif\"><br />Copyright © 1997-2025 Groupe <a href=\"https://www.ldlc.com\" title=\"Achat de materiel Informatique\">LDLC</a> (<a href=\"https://www.hardware.fr/html/donnees_personnelles/\">Signaler un contenu illicite / Données personnelles</a>)</font></center>";
+$end_line=$copyright_line;
 
 $regexp_smiley='%<input type="hidden" name="smiley[0-9]+" value="(\[:.+?\])" />%';
 
@@ -48,9 +48,9 @@ while(!$http_ok){
 
   $header=$http_response_header;
   var_dump($header);
-  $line=strpos($page ?: "" , $end_line);
+  $end=strpos($page ?: "" , $end_line) !== false;
   if($page && isset($header) && isset($header[0]) &&
-     $header[0] === "HTTP/1.1 200 OK" && $line !== false){
+     $header[0] === "HTTP/1.1 200 OK" && $end){
     $http_ok=true;
     $cpt_cons_retry=0;
   }else{
@@ -80,7 +80,7 @@ while(!$http_ok){
     trigger_error("test_wiki : page or http status or end line error\n".
                   "page : ".($page === false ? "false" : strlen($page))."\n".
                   "header : ".var_export($header, true)."\n".
-                  "line : ".var_export($line, true)."\n".
+                  "end line : ".var_export($end, true)."\n".
                   "sleep $random second(s)\n".
                   "url : $page_url", E_USER_WARNING);
     $retry_time+=$random;
