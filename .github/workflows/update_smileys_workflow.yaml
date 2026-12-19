@@ -42,15 +42,19 @@ jobs:
       - name: git push
         if: ${{ ! ( env.THIS_IS_A_TEST_STH == 'TRUE' ) }}
         run: |
-          git config user.name robot21
-          git config user.email robot21@github.com
           git config pull.rebase false
           echo -e '\n --- git status\n'
           git status
           echo -e '\n --- git pull\n'
           git pull
+          echo -e '\n --- git status\n'
+          git status
+          echo -e '\n --- git add\n'
+          git add ../generateurs/_api/smileys.txt
+          echo -e '\n --- git status\n'
+          git status
           echo -e '\n --- git commit\n'
-          git commit -am 'bot' || true
+          git commit --author='update_smileys <>' -m 'update_smileys' || true
           echo -e '\n --- git status\n'
           git status
           echo -e '\n --- git push\n'
