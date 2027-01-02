@@ -91,12 +91,7 @@ if(!$page || !isset($header) || !isset($header[0]) ||
                 "end line : ".var_export($end, true)."\n".
                 "url : $page_url", E_USER_ERROR);
 }
-
-echo "\n\n";
-
 preg_match($regexp_pseudal, $page, $matches);
-echo $matches[1], "\n";
-
-echo "\n\n";
+echo "\n\nprofil : {$matches[1]}\n\n\n";
 
 
