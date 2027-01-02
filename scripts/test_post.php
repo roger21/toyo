@@ -7,21 +7,12 @@ require_once("local.php");
 require_once("include.php");
 
 
-$cookies_test_login=get_cookies($user_test, $passs_test);
+ini_set("date.timezone", "Europe/Paris");
+$date=date("Y-m-d H:i:s T");
 
-//trigger_error("cookies : $cookies_test_login", E_USER_NOTICE);
 
-
-// $result=post_message("test 6",
-//                      $cookies_test,
-//                      $cat_test, $topic_test, $post_test);
-
-// $result=post_message("test 12 token",
-//                      $cookies_test_token,
-//                      $cat_test, $topic_test, $post_test);
-
-$result=post_message("test 14 token login",
-                     $cookies_test_login,
+$result=post_message("test token $date ",
+                     $cookies_test_token,
                      $cat_test, $topic_test, $post_test);
 
 

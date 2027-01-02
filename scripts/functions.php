@@ -185,7 +185,10 @@ function post_message($message, $cookies, $cat, $topic, $post=null){
   if($post !== null){
     $page_url="https://forum.hardware.fr/bdd.php?config=hfr.inc";
   }
-  $end_line="Votre message a été édité avec succès !";
+  $end_line="Votre réponse a été postée avec succès !";
+  if($post !== null){
+    $end_line="Votre message a été édité avec succès !";
+  }
   $context=stream_context_create(["http" =>
                                   ["method" => "POST",
                                    "header" => "Content-type: ".

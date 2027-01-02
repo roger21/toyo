@@ -2,6 +2,9 @@
 <?php
 
 
+$NO_START_END_LOG=true;
+
+
 require_once("local.php");
 
 require_once("include.php");
@@ -34,31 +37,29 @@ $contexts["sisyphus the hamster"]=stream_context_create(["http" => [
   "ignore_errors" => "1",],]);
 
 
+$date=strtr(date("Y-m-d H:i:s T | l j F Y à H:i:s"), $date_translation);
+echo "$date\n";
+
+
 foreach($contexts as $user => $context){
   $page=file_get_contents($page_url, false, $context);
   $header=$http_response_header;
-  var_dump($header);
+  //var_dump($header);
   $end=strpos($page ?: "" , $end_line) !== false;
   if(!$page || !isset($header) || !isset($header[0]) ||
      $header[0] !== "HTTP/1.1 200 OK" || !$end){
-
-    //var_dump($page);
-    //file_put_contents("caca.html", $page);
-
     trigger_error("test_profil : page or http status or end line error\n".
                   "page : ".($page === false ? "false" : strlen($page))."\n".
                   "header : ".var_export($header, true)."\n".
                   "end line : ".var_export($end, true)."\n".
                   "url : $page_url", E_USER_ERROR);
   }
-
-  echo "\n\n$user\n\n";
-
   preg_match($regexp_pseudal, $page, $matches);
-  echo $matches[1], "\n";
-
-  echo "\n\n";
-
+  $user=sprintf("%-20s", $user);
+  echo "{$user} : {$matches[1]}\n";
 }
+
+
+echo "\n";
 
 
